@@ -1,0 +1,9 @@
+{
+  "name": "ruffly-tools",
+  "description": "Productivity CLI utilities for Linear, HubSpot, Slack, Google Workspace, Zendesk, Amplitude, and more. Unified credential management and consistent JSON output.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Andy Ruff",
+    "email": "andyruff@gmail.com"
+  }
+}

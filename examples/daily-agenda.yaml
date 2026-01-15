@@ -1,0 +1,58 @@
+# Daily Agenda Workflow
+# Posts your calendar events to Slack each morning
+#
+# Prerequisites:
+#   - Google Workspace setup: docs/getting-started-google.md
+#   - Slack setup: docs/getting-started-linear-slack.md
+#
+# Usage:
+#   1. Update YOUR_EMAIL@gmail.com with your Google account
+#   2. Update #daily-standup with your Slack channel
+#   3. Run: ruffly-workflow run daily-agenda
+#
+# Schedule for weekday mornings:
+#   ruffly-scheduler create morning-agenda \
+#     --prompt-file .claude/workflows/daily-agenda.yaml \
+#     --schedule "0 8 * * 1-5" \
+#     --workspace $(pwd)
+
+name: daily-agenda
+description: Post today's calendar events to Slack
+
+steps:
+  - id: get_calendar
+    skill: using-google-calendar
+    prompt: |
+      Get today's calendar events for YOUR_EMAIL@gmail.com.
+
+      Format the output as a bullet list with:
+      - Time (start - end)
+      - Event title
+      - Location or video call link if available
+
+      If there are no events, say "No meetings scheduled today!"
+
+      Output the formatted agenda between these tags:
+      <<<agenda>>>
+      [your formatted agenda here]
+      <<</agenda>>>
+    outputs:
+      agenda:
+        type: extract
+        value: agenda
+
+  - id: post_to_slack
+    skill: using-slack
+    depends_on: [get_calendar]
+    prompt: |
+      Send this message to #daily-standup:
+
+      :calendar: *Today's Agenda*
+
+      {steps.get_calendar.agenda}
+
+on_error:
+  skill: using-slack
+  prompt: |
+    The daily agenda workflow failed with error: {error}
+    Post this to #alerts

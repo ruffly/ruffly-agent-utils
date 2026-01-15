@@ -1,0 +1,8 @@
+# Google OAuth CLI Configuration
+# Shared OAuth app credentials for all ruffly-google-* utilities
+#
+# You must create your own Google Cloud OAuth app and add credentials here.
+# See: docs/google-oauth-setup.md for instructions.
+
+oauth_client_id: ""
+oauth_client_secret: ""

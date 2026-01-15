@@ -1,0 +1,150 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ruffly-utils"
+version = "0.1.0"
+description = "Productivity CLI utilities for AI agents and humans"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "Andy Ruff", email = "andyruff@gmail.com"}
+]
+dependencies = [
+    "click>=8.0",
+]
+
+[project.optional-dependencies]
+# Individual utilities - install only what you need
+creds = []  # ruffly-credentials: no extra deps beyond click
+op = []     # ruffly-onepassword: no extra deps beyond click
+hubspot = ["hubspot-api-client>=9.0"]  # ruffly-hubspot: HubSpot API client
+linear = ["gql[requests]>=3.4"]  # ruffly-linear: Linear GraphQL API client
+bigquery = []  # ruffly-bigquery: BigQuery CLI wrapper (requires gcloud SDK)
+google-sheets = [  # ruffly-google-sheets: Google Sheets API client
+    "gspread>=6.0.0",
+    "gspread-formatting>=1.1.0",
+    "google-auth>=2.0.0",
+    "google-auth-oauthlib>=1.0.0",
+]
+zendesk = [  # ruffly-zendesk: Zendesk Help Center API client
+    "requests>=2.25.0",
+    "markdown>=3.4.0",
+]
+google-slides = [  # ruffly-google-slides: Google Slides API client (uses gslides-api)
+    "gslides-api>=0.2.0",
+    "google-auth>=2.0.0",
+    "google-auth-oauthlib>=1.0.0",
+]
+google-calendar = [  # ruffly-google-calendar: Google Calendar API client
+    "google-api-python-client>=2.0.0",
+    "google-auth>=2.0.0",
+    "google-auth-oauthlib>=1.0.0",
+]
+google-mail = [  # ruffly-google-mail: Gmail API client
+    "google-api-python-client>=2.0.0",
+    "google-auth>=2.0.0",
+    "google-auth-oauthlib>=1.0.0",
+]
+google-drive = [  # ruffly-google-drive: Google Drive API client
+    "google-api-python-client>=2.0.0",
+    "google-auth>=2.0.0",
+    "google-auth-oauthlib>=1.0.0",
+]
+google-docs = [  # ruffly-google-docs: Google Docs API client
+    "google-api-python-client>=2.0.0",
+    "google-auth>=2.0.0",
+    "google-auth-oauthlib>=1.0.0",
+    "markgdoc>=1.0.0",
+]
+slack = [  # ruffly-slack: Slack API client (user token)
+    "slack-sdk>=3.0.0",
+    "dateparser>=1.0.0",
+]
+scheduler = [  # ruffly-scheduler: Claude Code prompt scheduling
+    "croniter>=2.0.0",
+    "pyyaml>=6.0.0",
+]
+hookdeck = [  # ruffly-hookdeck: Hookdeck webhook management (requires hookdeck CLI)
+    "pyyaml>=6.0.0",
+]
+workflow = [  # ruffly-workflow: Declarative workflow orchestration
+    "pyyaml>=6.0.0",
+]
+amplitude = [  # ruffly-amplitude: Amplitude analytics API
+    "requests>=2.25.0",
+]
+chrome = [  # ruffly-chrome: Chrome DevTools Protocol (CDP)
+    "websockets>=12.0",
+]
+granola = [  # ruffly-granola: Granola meeting transcripts (uses local app credentials)
+    "requests>=2.25.0",
+]
+
+# Bundle all utilities
+all = [
+    "hubspot-api-client>=9.0",
+    "gql[requests]>=3.4",
+    "gspread>=6.0.0",
+    "gspread-formatting>=1.1.0",
+    "google-auth>=2.0.0",
+    "google-auth-oauthlib>=1.0.0",
+    "requests>=2.25.0",
+    "markdown>=3.4.0",
+    "gslides-api>=0.2.0",
+    "google-api-python-client>=2.0.0",
+    "slack-sdk>=3.0.0",
+    "croniter>=2.0.0",
+    "pyyaml>=6.0.0",
+    "websockets>=12.0",
+    "markgdoc>=1.0.0",
+    "dateparser>=1.0.0",
+]
+
+# Development
+dev = [
+    "pytest>=7.0",
+    "ruff>=0.1.0",
+]
+
+[project.scripts]
+ruffly-credentials = "ruffly_utils.credentials.creds:cli"
+ruffly-onepassword = "ruffly_utils.onepassword.op_utils:cli"
+ruffly-hubspot = "ruffly_utils.hubspot.hs_utils:cli"
+ruffly-linear = "ruffly_utils.linear.linear_utils:cli"
+ruffly-bigquery = "ruffly_utils.bigquery.bq_utils:cli"
+ruffly-google-sheets = "ruffly_utils.google_sheets.sheets_utils:cli"
+ruffly-zendesk = "ruffly_utils.zendesk.zendesk_utils:cli"
+ruffly-google-slides = "ruffly_utils.google_slides.slides_utils:cli"
+ruffly-google-calendar = "ruffly_utils.google_calendar.calendar_utils:cli"
+ruffly-google-mail = "ruffly_utils.google_mail.mail_utils:cli"
+ruffly-google-drive = "ruffly_utils.google_drive.drive_utils:cli"
+ruffly-google-auth = "ruffly_utils.google_auth.cli:cli"
+ruffly-slack = "ruffly_utils.slack.slack_utils:cli"
+ruffly-update = "ruffly_utils.update.update_cli:cli"
+ruffly-scheduler = "ruffly_utils.scheduler.scheduler_cli:cli"
+ruffly-hookdeck = "ruffly_utils.hookdeck.hookdeck_utils:cli"
+ruffly-workflow = "ruffly_utils.workflows.workflow_cli:cli"
+ruffly-amplitude = "ruffly_utils.amplitude.amplitude_utils:cli"
+ruffly-chrome = "ruffly_utils.chrome.chrome_utils:cli"
+ruffly-granola = "ruffly_utils.granola.granola_utils:cli"
+ruffly-google-docs = "ruffly_utils.google_docs.docs_utils:cli"
+
+[project.urls]
+Homepage = "https://github.com/ruffly/ruffly-agent-utils"
+Repository = "https://github.com/ruffly/ruffly-agent-utils"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"*" = ["*.yml", "*.yaml"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]

@@ -1,0 +1,82 @@
+# HubSpot Daily Digest Workflow
+# Posts a summary of CRM activity to Slack
+#
+# Prerequisites:
+#   - HubSpot setup: docs/getting-started-hubspot.md
+#   - Slack setup: docs/getting-started-linear-slack.md
+#
+# Usage:
+#   1. Update #sales with your Slack channel
+#   2. Run: ruffly-workflow run hubspot-daily-digest
+#
+# Schedule for weekday mornings:
+#   ruffly-scheduler create crm-digest \
+#     --prompt-file .claude/workflows/hubspot-daily-digest.yaml \
+#     --schedule "0 8 * * 1-5" \
+#     --workspace $(pwd)
+
+name: hubspot-daily-digest
+description: Daily CRM activity digest posted to Slack
+
+steps:
+  - id: get_deals
+    skill: using-hubspot
+    prompt: |
+      Get a summary of HubSpot deals activity.
+
+      Run: ruffly-hubspot deals summary
+
+      Format the key metrics:
+      - Total deals by stage
+      - Total pipeline value
+      - Deals closing this week
+
+      Output between these tags:
+      <<<deals>>>
+      [deals summary]
+      <<</deals>>>
+    outputs:
+      deals:
+        type: extract
+        value: deals
+
+  - id: get_recent_contacts
+    skill: using-hubspot
+    prompt: |
+      Get recently created contacts from HubSpot.
+
+      Run: ruffly-hubspot recent contacts --days 1
+
+      Count how many new contacts were added yesterday.
+      List the top 3 by company if available.
+
+      Output between these tags:
+      <<<contacts>>>
+      [contacts summary]
+      <<</contacts>>>
+    outputs:
+      contacts:
+        type: extract
+        value: contacts
+
+  - id: post_digest
+    skill: using-slack
+    depends_on: [get_deals, get_recent_contacts]
+    prompt: |
+      Send this message to #sales:
+
+      :chart_with_upwards_trend: *Daily CRM Digest*
+
+      *Pipeline Summary*
+      {steps.get_deals.deals}
+
+      *New Contacts*
+      {steps.get_recent_contacts.contacts}
+
+      _Updated daily at 8am._
+
+on_error:
+  skill: using-slack
+  prompt: |
+    The CRM digest workflow failed: {error}
+    Post to #alerts

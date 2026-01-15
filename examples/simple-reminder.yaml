@@ -1,0 +1,25 @@
+# Simple Reminder Workflow
+# A basic example that requires no external services
+#
+# Usage:
+#   ruffly-workflow run simple-reminder
+#
+# Schedule daily at 9am:
+#   ruffly-scheduler create reminder \
+#     --prompt-file .claude/workflows/simple-reminder.yaml \
+#     --schedule "0 9 * * *" \
+#     --workspace $(pwd)
+
+name: simple-reminder
+description: A simple reminder that prints a message
+
+steps:
+  - id: print_reminder
+    skill: general
+    prompt: |
+      Print the following message to the console:
+
+      "Good morning! Here are your reminders for today:
+      - Review yesterday's work
+      - Check your calendar
+      - Update your task list"

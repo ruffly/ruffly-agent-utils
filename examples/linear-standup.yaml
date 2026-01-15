@@ -1,0 +1,81 @@
+# Linear Standup Workflow
+# Posts your daily standup to Slack based on Linear issues
+#
+# Prerequisites:
+#   - Linear setup: docs/getting-started-linear-slack.md
+#   - Slack setup: docs/getting-started-linear-slack.md
+#
+# Usage:
+#   1. Update TEAM with your Linear team key
+#   2. Update #engineering-standup with your Slack channel
+#   3. Run: ruffly-workflow run linear-standup
+#
+# Schedule for weekday mornings:
+#   ruffly-scheduler create standup \
+#     --prompt-file .claude/workflows/linear-standup.yaml \
+#     --schedule "0 9 * * 1-5" \
+#     --workspace $(pwd)
+
+name: linear-standup
+description: Generate and post daily standup from Linear issues
+
+steps:
+  - id: get_completed
+    skill: using-linear
+    prompt: |
+      Get my Linear issues from team TEAM that were:
+      - Marked as Done in the last 24 hours
+      - Assigned to me
+
+      List each issue with its identifier and title.
+      If none, say "No issues completed yesterday."
+
+      Output between these tags:
+      <<<completed>>>
+      [list of completed issues]
+      <<</completed>>>
+    outputs:
+      completed:
+        type: extract
+        value: completed
+
+  - id: get_in_progress
+    skill: using-linear
+    prompt: |
+      Get my Linear issues from team TEAM that are:
+      - Currently In Progress
+      - Assigned to me
+
+      List each issue with its identifier and title.
+      If none, say "No issues in progress."
+
+      Output between these tags:
+      <<<in_progress>>>
+      [list of in-progress issues]
+      <<</in_progress>>>
+    outputs:
+      in_progress:
+        type: extract
+        value: in_progress
+
+  - id: post_standup
+    skill: using-slack
+    depends_on: [get_completed, get_in_progress]
+    prompt: |
+      Send this message to #engineering-standup:
+
+      :wave: *Daily Standup*
+
+      *Yesterday:*
+      {steps.get_completed.completed}
+
+      *Today:*
+      {steps.get_in_progress.in_progress}
+
+      *Blockers:* None
+
+on_error:
+  skill: using-slack
+  prompt: |
+    The standup workflow failed: {error}
+    Post to #alerts

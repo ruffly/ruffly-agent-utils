@@ -1,0 +1,8 @@
+# Google OAuth CLI Configuration
+# Credentials are loaded from google_auth/config.yml
+#
+# You must create your own Google Cloud OAuth app.
+# See: docs/google-oauth-setup.md for instructions.
+
+oauth_client_id: ""
+oauth_client_secret: ""

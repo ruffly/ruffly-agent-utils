@@ -1,0 +1,68 @@
+# Sheets Weekly Report Workflow
+# Reads data from a Google Sheet and posts a summary to Slack
+#
+# Prerequisites:
+#   - Google Workspace setup: docs/getting-started-google.md
+#   - Slack setup: docs/getting-started-linear-slack.md
+#
+# Usage:
+#   1. Update SHEET_ID with your Google Sheet ID (from the URL)
+#   2. Update YOUR_EMAIL@gmail.com with your Google account
+#   3. Update the range (A1:D100) to match your data
+#   4. Update #reports with your Slack channel
+#   5. Run: ruffly-workflow run sheets-report
+#
+# Schedule for Monday mornings:
+#   ruffly-scheduler create weekly-report \
+#     --prompt-file .claude/workflows/sheets-report.yaml \
+#     --schedule "0 9 * * 1" \
+#     --workspace $(pwd)
+
+name: sheets-report
+description: Weekly summary of spreadsheet data posted to Slack
+
+inputs:
+  - name: sheet_id
+    type: string
+    required: false
+    default: "SHEET_ID"
+
+steps:
+  - id: read_sheet
+    skill: using-google-sheets
+    prompt: |
+      Read the Google Sheet with ID: {inputs.sheet_id}
+      Use account: YOUR_EMAIL@gmail.com
+      Read range: A1:D100
+
+      Analyze the data and create a summary including:
+      - Total number of rows
+      - Key metrics or totals (if numerical columns exist)
+      - Any notable trends or outliers
+
+      Output the summary between these tags:
+      <<<summary>>>
+      [your summary here]
+      <<</summary>>>
+    outputs:
+      summary:
+        type: extract
+        value: summary
+
+  - id: post_report
+    skill: using-slack
+    depends_on: [read_sheet]
+    prompt: |
+      Send this message to #reports:
+
+      :bar_chart: *Weekly Data Report*
+
+      {steps.read_sheet.summary}
+
+      _Report generated automatically._
+
+on_error:
+  skill: using-slack
+  prompt: |
+    The weekly report workflow failed: {error}
+    Post to #alerts

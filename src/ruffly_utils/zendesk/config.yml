@@ -1,0 +1,9 @@
+# Zendesk CLI Configuration
+# These values are used as defaults unless overridden by CLI parameters
+
+# Zendesk subdomain (e.g., "yourcompany" for yourcompany.zendesk.com)
+# Set this to your Zendesk subdomain
+subdomain: yourcompany
+
+# Default locale for Help Center operations
+locale: en-us
